@@ -20,12 +20,20 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  height: 100dvh;
   font-family: var(--sans);
   color: var(--tinta);
   background: var(--papel);
   overflow: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
 }
+
+.solo-movil { display: none; }
+
+.asa { display: none; }
 
 /* ---------- Encabezado ---------- */
 
@@ -74,6 +82,12 @@ header.barra .sub {
 
 header.barra .espacio { flex: 1; }
 
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .btn {
   background: transparent;
   color: var(--tinta);
@@ -107,6 +121,7 @@ header.barra .espacio { flex: 1; }
 .contenedor {
   display: flex;
   height: calc(100% - var(--barra));
+  height: calc(100dvh - var(--barra));
 }
 
 aside.panel {
@@ -947,39 +962,249 @@ textarea.campo {
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 900px) {
-  :root { --barra: 66px; }
-  header.barra { padding: 0 14px; gap: 10px; }
-  header.barra h1 { font-size: 19px; }
+@media (max-width: 1080px) and (min-width: 769px) {
+  header.barra { padding: 0 16px; gap: 12px; }
+  header.barra h1 { font-size: 21px; }
   header.barra .sub { display: none; }
-  #btn-extension, #btn-tabla { display: none; }
-  .modal { border-radius: 16px; }
-  .modal-cuerpo { padding: 16px 18px 18px; }
-  .modal-cab { padding: 16px 18px 12px; }
-  aside.panel {
-    position: absolute;
-    z-index: 1000;
-    height: calc(100% - var(--barra));
-    box-shadow: 0 0 40px rgba(35, 32, 29, .22);
+  .acciones { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .btn { padding: 8px 13px; font-size: 12px; }
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 768px) {
+  :root {
+    --barra: 60px;
+    --lateral: 100%;
   }
-  .popup-lugar .leaflet-popup-content-wrapper { border-radius: 16px; }
-  .popup-ficha .galeria, .galeria { height: 180px; }
-  .popup-desc { font-size: 15px; padding: 16px 18px 18px; }
+
+  .solo-movil { display: flex; }
+
+  html, body { height: 100dvh; }
+
+  /* Barra superior */
+
+  header.barra {
+    padding: 0 10px 0 8px;
+    gap: 8px;
+    padding-top: env(safe-area-inset-top);
+    height: calc(var(--barra) + env(safe-area-inset-top));
+  }
+
+  header.barra h1 {
+    font-size: 17px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  header.barra .sub { display: none; }
+
+  .btn.icono {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    font-size: 17px;
+  }
+
+  .acciones {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 10px;
+    left: auto;
+    width: 220px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 16px 40px rgba(35, 32, 29, .22);
+    z-index: 1300;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .acciones.abierto { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  .acciones .btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  /* Mapa a pantalla completa */
+
+  .contenedor { height: calc(100dvh - var(--barra) - env(safe-area-inset-top)); }
+  main.mapa-zona { width: 100%; }
+  #mapa { touch-action: pan-x pan-y; }
+
+  .leaflet-control-zoom { display: none; }
+  .leaflet-control-layers-toggle { width: 44px !important; height: 44px !important; }
+  .leaflet-control-attribution { font-size: 9.5px; }
   .estado { display: none; }
 
-  .ficha {
+  .punto { width: 16px; height: 16px; }
+
+  /* Panel como bottom sheet */
+
+  aside.panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
     top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    width: auto;
-    max-height: 76%;
-    border-radius: 18px;
-    transform: translate(0, 32px) scale(.985);
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: 78dvh;
+    border-right: none;
+    border-top: 1px solid var(--linea);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -14px 44px rgba(35, 32, 29, .26);
+    z-index: 1450;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(101%);
+    transition: transform .3s cubic-bezier(.22, .61, .36, 1);
+    display: flex;
   }
-  .ficha.visible { transform: translate(0, 0) scale(1); }
-  .ficha .galeria { min-height: 44vh; }
-  .ficha .popup-texto { padding: 12px 16px 10px; }
-  .ficha .popup-titulo { font-size: 17px; }
-  .ficha .popup-desc { font-size: 16px; }
+  aside.panel.abierto { transform: translateY(0); }
+  aside.panel.oculto { display: flex; }
+
+  .panel .asa,
+  .ficha .asa {
+    display: block;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: #d9cfc1;
+    margin: 10px auto 2px;
+    flex: 0 0 auto;
+  }
+
+  .seccion { padding: 16px 18px; }
+  .seccion.nota { font-size: 13px; padding-bottom: 22px; }
+
+  .capa { padding: 13px 12px; }
+  .capa .nombre { font-size: 15px; }
+  .capa .zoom { min-width: 44px; min-height: 44px; font-size: 18px; }
+
+  .item { padding: 13px 12px; font-size: 15px; min-height: 44px; }
+  .lista-resultados { max-height: 44dvh; }
+
+  /* Ficha como bottom sheet */
+
+  .ficha {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 68dvh;
+    max-height: 68dvh;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -14px 44px rgba(35, 32, 29, .26);
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(101%) scale(1);
+    transition: transform .3s cubic-bezier(.22, .61, .36, 1), opacity .25s ease;
+    z-index: 1200;
+  }
+  .ficha.visible { transform: translateY(0) scale(1); }
+  .ficha.arrastrando { transition: none; }
+
+  .ficha-cerrar {
+    top: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+
+  .ficha .galeria { min-height: 30dvh; }
+  .ficha .popup-texto { padding: 12px 18px 10px; }
+  .ficha .popup-titulo { font-size: 18px; }
+  .ficha .popup-desc { font-size: 16px; line-height: 1.4; }
+  .ficha-acciones { padding: 0 16px 16px; }
+  .ficha-acciones .btn { min-height: 44px; flex: 1; justify-content: center; font-size: 14px; }
+
+  /* Formulario a pantalla completa */
+
+  .modal {
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    transform: translate(0, 100%);
+  }
+  .modal.visible { transform: translate(0, 0); }
+
+  .modal-cab {
+    padding: calc(16px + env(safe-area-inset-top)) 18px 12px;
+    position: sticky;
+    top: 0;
+    background: var(--papel);
+    z-index: 2;
+  }
+  .modal-cab h2 { font-size: 19px; }
+  .modal-cerrar { width: 44px; height: 44px; font-size: 28px; }
+
+  .modal-cuerpo {
+    padding: 16px 18px calc(20px + env(safe-area-inset-bottom));
+    gap: 18px;
+    flex: 1;
+  }
+
+  .campo,
+  .campo.cuadrado,
+  textarea.campo {
+    font-size: 16px;
+    padding: 13px 15px;
+    min-height: 48px;
+  }
+  textarea.campo { min-height: 110px; }
+  .fila.coords .campo { font-size: 16px; }
+
+  .fila.coords { grid-template-columns: 1fr; }
+  .acciones-ubi { flex-direction: column; }
+  .acciones-ubi .btn,
+  .btn.mini { min-height: 48px; font-size: 14px; width: 100%; }
+
+  .campo-archivo { font-size: 15px; }
+  .campo-archivo::file-selector-button { min-height: 44px; font-size: 14px; }
+
+  .previsualizacion img, .mini img { height: 96px; }
+  .mini-quitar { width: 30px; height: 30px; font-size: 17px; }
+
+  .modal-pie {
+    position: sticky;
+    bottom: 0;
+    background: var(--papel);
+    padding: 14px 0 calc(6px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  .modal-pie .btn { flex: 1; min-height: 50px; font-size: 15px; }
+
+  .modal-aviso { font-size: 14px; padding: 12px 14px; }
+
+  /* Tabla */
+
+  #tabla-panel { height: 52dvh; }
+  .tabla-cabecera { padding: 12px 14px; }
+  .tabla-cabecera button { min-height: 40px; padding: 8px 16px; }
+  th, td { padding: 11px 13px; font-size: 13px; }
+
+  .cargando { font-size: 15px; }
+}
+
+@media (max-width: 400px) {
+  header.barra h1 { font-size: 15.5px; }
+  .acciones { width: 200px; }
+  .ficha .popup-desc { font-size: 15.5px; }
 }

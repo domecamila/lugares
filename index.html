@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+<meta name="theme-color" content="#fbf8f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Los lugares que compartimos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,14 +23,18 @@
     <span class="sub">Un mapa de lo vivido y de lo que falta por descubrir</span>
   </div>
   <span class="espacio"></span>
-  <button class="btn" id="btn-extension">Ver todo</button>
-  <button class="btn" id="btn-sorpresa">Sorpréndeme</button>
-  <button class="btn" id="btn-tabla">Tabla de atributos</button>
-  <button class="btn principal" id="btn-agregar">+ Agregar lugar</button>
+  <nav class="acciones" id="acciones">
+    <button class="btn" id="btn-extension">Ver todo</button>
+    <button class="btn" id="btn-sorpresa">Sorpréndeme</button>
+    <button class="btn" id="btn-tabla">Tabla de atributos</button>
+    <button class="btn principal" id="btn-agregar">+ Agregar lugar</button>
+  </nav>
+  <button class="btn icono solo-movil" id="btn-mas" title="Más opciones" aria-expanded="false">&#8942;</button>
 </header>
 
 <div class="contenedor">
   <aside class="panel" id="panel">
+    <div class="asa" aria-hidden="true"></div>
     <div class="seccion">
       <h2>Buscar un recuerdo</h2>
       <input type="text" class="campo" id="buscador" placeholder="Escribe el nombre de un lugar...">
@@ -62,7 +68,8 @@
     </section>
 
     <aside class="ficha" id="ficha" aria-live="polite">
-      <button class="ficha-cerrar" id="ficha-cerrar" title="Cerrar">&times;</button>
+      <div class="asa" id="ficha-asa" aria-hidden="true"></div>
+      <button class="ficha-cerrar" id="ficha-cerrar" title="Cerrar" aria-label="Cerrar">&times;</button>
       <div class="ficha-cuerpo" id="ficha-cuerpo"></div>
     </aside>
 

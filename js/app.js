@@ -13,8 +13,15 @@ const estado = {
 
 const $ = (sel) => document.querySelector(sel);
 
+const esMovil = () => window.matchMedia("(max-width: 768px)").matches;
+
 function iniciarMapa() {
-  estado.mapa = L.map("mapa", { zoomControl: false }).setView(
+  estado.mapa = L.map("mapa", {
+    zoomControl: false,
+    tap: false,
+    touchZoom: true,
+    bounceAtZoomLimits: false
+  }).setView(
     CONFIG.VISTA_INICIAL.centro,
     CONFIG.VISTA_INICIAL.zoom
   );
@@ -122,6 +129,8 @@ function popupHtml(fila, capa) {
 function abrirFicha(fila, capa) {
   const panel = $("#ficha");
   const cont = $("#ficha-cuerpo");
+
+  if (esMovil()) cerrarPanel();
 
   if (panel.classList.contains("visible")) {
     panel.classList.remove("visible");
@@ -693,9 +702,130 @@ function conectarFormulario() {
   });
 }
 
+/* ---------- Adaptación móvil ---------- */
+
+function abrirPanel() {
+  $("#panel").classList.add("abierto");
+  $("#panel").classList.remove("oculto");
+}
+
+function cerrarPanel() {
+  $("#panel").classList.remove("abierto");
+}
+
+function alternarPanel() {
+  if (esMovil()) {
+    $("#panel").classList.contains("abierto") ? cerrarPanel() : abrirPanel();
+  } else {
+    $("#panel").classList.toggle("oculto");
+  }
+}
+
+function cerrarMenuAcciones() {
+  $("#acciones").classList.remove("abierto");
+  $("#btn-mas").setAttribute("aria-expanded", "false");
+}
+
+function alternarMenuAcciones() {
+  const abierto = $("#acciones").classList.toggle("abierto");
+  $("#btn-mas").setAttribute("aria-expanded", abierto ? "true" : "false");
+}
+
+function deslizarParaCerrar(elemento, alCerrar) {
+  let y0 = null;
+  let dy = 0;
+
+  const zonaValida = (destino) =>
+    destino.closest(".asa") ||
+    destino.closest(".ficha-cerrar") === null &&
+      (destino === elemento || destino.closest(".popup-texto, .seccion h2, .asa"));
+
+  elemento.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!esMovil() || e.touches.length !== 1) return;
+      const cuerpo = elemento.querySelector(".ficha-cuerpo, .seccion");
+      const arriba = !cuerpo || cuerpo.scrollTop <= 0;
+      if (!arriba && !zonaValida(e.target)) return;
+      y0 = e.touches[0].clientY;
+      dy = 0;
+    },
+    { passive: true }
+  );
+
+  elemento.addEventListener(
+    "touchmove",
+    (e) => {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy <= 0) return;
+      elemento.classList.add("arrastrando");
+      elemento.style.transform = `translateY(${dy}px)`;
+    },
+    { passive: true }
+  );
+
+  const soltar = () => {
+    if (y0 === null) return;
+    elemento.classList.remove("arrastrando");
+    elemento.style.transform = "";
+    if (dy > 110) alCerrar();
+    y0 = null;
+    dy = 0;
+  };
+
+  elemento.addEventListener("touchend", soltar);
+  elemento.addEventListener("touchcancel", soltar);
+}
+
+function conectarMovil() {
+  $("#btn-mas").addEventListener("click", (e) => {
+    e.stopPropagation();
+    alternarMenuAcciones();
+  });
+
+  $("#acciones").addEventListener("click", () => {
+    if (esMovil()) cerrarMenuAcciones();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!esMovil()) return;
+    if (!e.target.closest("#acciones") && !e.target.closest("#btn-mas")) cerrarMenuAcciones();
+    if (
+      $("#panel").classList.contains("abierto") &&
+      !e.target.closest("#panel") &&
+      !e.target.closest("#btn-panel")
+    ) {
+      cerrarPanel();
+    }
+  });
+
+  $("#resultados").addEventListener("click", () => {
+    if (esMovil()) cerrarPanel();
+  });
+
+  deslizarParaCerrar($("#ficha"), cerrarFicha);
+  deslizarParaCerrar($("#panel"), cerrarPanel);
+
+  window.addEventListener("resize", () => {
+    if (!esMovil()) {
+      cerrarMenuAcciones();
+      $("#panel").classList.remove("abierto");
+    }
+    if (estado.mapa) estado.mapa.invalidateSize();
+  });
+
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => estado.mapa && estado.mapa.invalidateSize(), 250);
+  });
+}
+
 function conectarEventos() {
   $("#buscador").addEventListener("input", (e) => buscar(e.target.value));
-  $("#btn-panel").addEventListener("click", () => $("#panel").classList.toggle("oculto"));
+  $("#btn-panel").addEventListener("click", (e) => {
+    e.stopPropagation();
+    alternarPanel();
+  });
   $("#btn-tabla").addEventListener("click", (e) => {
     $("#tabla-panel").classList.toggle("visible");
     e.currentTarget.classList.toggle("activo");
@@ -706,9 +836,13 @@ function conectarEventos() {
     $("#btn-tabla").classList.remove("activo");
   });
   $("#ficha-cerrar").addEventListener("click", cerrarFicha);
-  $("#btn-sorpresa").addEventListener("click", sorprendeme);
+  $("#btn-sorpresa").addEventListener("click", () => {
+    cerrarPanel();
+    sorprendeme();
+  });
   $("#btn-extension").addEventListener("click", () => {
     cerrarFicha();
+    cerrarPanel();
     zoomACapa(estado.capaActiva);
   });
 }
@@ -717,6 +851,7 @@ async function iniciar() {
   iniciarMapa();
   conectarEventos();
   conectarFormulario();
+  conectarMovil();
   try {
     for (const capa of CONFIG.CAPAS) await cargarCapa(capa);
     pintarPanelCapas();
