@@ -31,6 +31,11 @@ html, body {
   touch-action: manipulation;
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+}
+
 .solo-movil { display: none; }
 
 .asa { display: none; }
@@ -39,6 +44,7 @@ html, body {
 
 header.barra {
   height: var(--barra);
+  flex: 0 0 auto;
   background: var(--papel);
   border-bottom: 1px solid var(--linea);
   display: flex;
@@ -60,7 +66,13 @@ header.barra::after {
   opacity: .35;
 }
 
-.titulo-zona { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.titulo-zona {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 
 header.barra h1 {
   font-family: var(--serif);
@@ -86,6 +98,10 @@ header.barra .espacio { flex: 1; }
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.barra-fila {
+  display: contents;
 }
 
 .btn {
@@ -120,8 +136,8 @@ header.barra .espacio { flex: 1; }
 
 .contenedor {
   display: flex;
-  height: calc(100% - var(--barra));
-  height: calc(100dvh - var(--barra));
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 aside.panel {
@@ -1006,6 +1022,14 @@ textarea.campo {
     font-size: 17px;
   }
 
+  .barra-fila {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   .acciones {
     position: absolute;
     top: calc(100% + 8px);
@@ -1038,7 +1062,6 @@ textarea.campo {
 
   /* Mapa a pantalla completa */
 
-  .contenedor { height: calc(100dvh - var(--barra) - env(safe-area-inset-top)); }
   main.mapa-zona { width: 100%; }
   #mapa { touch-action: pan-x pan-y; }
 
@@ -1203,8 +1226,85 @@ textarea.campo {
   .cargando { font-size: 15px; }
 }
 
+/* ---------- iPhone: encabezado en dos filas ---------- */
+
+@media (max-width: 480px) {
+  header.barra {
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: env(safe-area-inset-top) 12px 10px;
+    row-gap: 8px;
+  }
+
+  .barra-fila {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .barra-fila.superior { padding-top: 8px; }
+
+  header.barra h1 {
+    font-size: 19px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  header.barra .sub { display: none; }
+
+  .titulo-zona {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  header.barra .espacio { display: none; }
+
+  #btn-mas { display: none; }
+
+  .acciones {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
+    gap: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .acciones .btn {
+    flex: 1 1 calc(50% - 4px);
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 10px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #btn-extension,
+  #btn-tabla { display: none; }
+}
+
 @media (max-width: 400px) {
-  header.barra h1 { font-size: 15.5px; }
-  .acciones { width: 200px; }
+  header.barra h1 { font-size: 17.5px; }
+  .acciones .btn { font-size: 12.5px; padding: 9px 8px; }
   .ficha .popup-desc { font-size: 15.5px; }
 }

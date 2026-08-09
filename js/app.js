@@ -15,6 +15,9 @@ const $ = (sel) => document.querySelector(sel);
 
 const esMovil = () => window.matchMedia("(max-width: 768px)").matches;
 
+const usaMenuAcciones = () =>
+  window.matchMedia("(max-width: 768px) and (min-width: 481px)").matches;
+
 function iniciarMapa() {
   estado.mapa = L.map("mapa", {
     zoomControl: false,
@@ -785,7 +788,7 @@ function conectarMovil() {
   });
 
   $("#acciones").addEventListener("click", () => {
-    if (esMovil()) cerrarMenuAcciones();
+    if (usaMenuAcciones()) cerrarMenuAcciones();
   });
 
   document.addEventListener("click", (e) => {
